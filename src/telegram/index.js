@@ -97,13 +97,13 @@ const sendMessage = (to, message) => {
   const address = alias.get(to) || chatCache[to] || to
 
   if (message.substr(0, 6) === 'upload') {
-    client.sendFile(address, {file: message.substr(7)})
+    client.sendFile(address, {file: message.substr(7)}).catch(e => console.error(e))
   } else if (message.substr(0, 5) === 'alias') {
     const a = message.substr(6)
     alias.set(a, address)
     alias.save()
   } else {
-    client.sendMessage(address, {message: message})
+    client.sendMessage(address, {message: message}).catch(e => console.error(e))
   }
 }
 
