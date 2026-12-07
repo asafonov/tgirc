@@ -28,10 +28,10 @@ const initSettings = async () => {
 }
 
 const welcome = socket => {
-  clients[socket].socket.write(`375 ${clients[socket].nick} :- Welcome to tgirc\n`)
+  clients[socket].socket.write(`375 ${clients[socket].nick} :- Welcome to tgirc\r\n`)
 
   for (let chat in rooms) {
-    const join = `JOIN ${chat}\n`
+    const join = `JOIN ${chat}\r\n`
     console.log(`< ${join}`)
     clients[socket].socket.write(join)
   }
@@ -87,13 +87,13 @@ const sendMessage = (from, msg, chat) => {
 
   if (chat && ! rooms[chat]) {
     rooms[chat] = true
-    const join = `JOIN ${chat}\n`
+    const join = `JOIN ${chat}\r\n`
     console.log(`< ${join}`)
     sendToClients(join)
   }
 
   for (let i = 0; i < messages.length; ++i) {
-    const message = `:${from} PRIVMSG ${chat || from} :${messages[i]}\n`
+    const message = `:${from} PRIVMSG ${chat || from} :${messages[i]}\r\n`
     sendToClients(message)
     console.log(`< ${message}`)
   }
@@ -113,13 +113,15 @@ const listener = socket => {
   })
   socket.on('close', () => {
     console.log(`Closing connection for ${socketStr}`)
+    clearTimeout(authTimeout)
+    clearInterval(ping)
     socket.destroy()
     delete clients[socketStr]
   })
-  setInterval(() => {
-    socket.write(`PING ${new Date().getTime()}\n`)
+  const ping = setInterval(() => {
+    !socket.destroyed && socket.write(`PING ${new Date().getTime()}\n`)
   }, 300000)
-  setTimeout(() => {
+  const authTimeout = setTimeout(() => {
     if (! isAuthorized(socketStr)) {
       console.log(`Disconnecting ${socketStr}`)
       socket.destroy()
